@@ -124,7 +124,7 @@ $tablero.files | Format-Table id, name, size, available
 
 ![Icono de la ventana icon5](assets/icon5.png)
 
-[assets/icon5.png](assets/icon5.png) es una imagen de 256 × 256 píxeles. En `src/main.rs`, `include_bytes!` incorpora el PNG durante la compilación. `eframe::icon_data::from_png_bytes` lo decodifica y `.with_icon(icon5)` lo asigna a la ventana. Para cambiarlo, sustituye el PNG y recompila. El recurso de icono del ejecutable que muestra el Explorador de Windows se configura por separado.
+[assets/icon5.png](assets/icon5.png) es una imagen de 256 × 256 píxeles. En `src/main.rs`, `include_bytes!` incorpora el PNG durante la compilación. `eframe::icon_data::from_png_bytes` lo decodifica y `.with_icon(icon5)` lo asigna a la ventana. Para cambiarlo, sustituye el PNG y recompila. En Windows con MSVC, `build.rs` también incrusta ese PNG como recurso del ejecutable para que lo muestre el Explorador.
 
 ## Pruebas y diagnóstico
 
