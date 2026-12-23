@@ -920,6 +920,7 @@ dependencies = [
  "eframe",
  "futures-util",
  "http-body-util",
+ "image",
  "ipconfig",
  "reqwest",
  "rfd",

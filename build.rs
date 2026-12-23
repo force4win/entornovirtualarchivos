@@ -20,21 +20,36 @@ fn main() {
         return;
     }
 
-    let png = include_bytes!("assets/icon5.png");
+    let source = image::open("assets/icon5.png").expect("No se pudo leer assets/icon5.png");
+    let icon = if source.width() > 256 || source.height() > 256 {
+        source.resize(256, 256, image::imageops::FilterType::Lanczos3)
+    } else {
+        source
+    }
+    .into_rgba8();
+    let mut png = Vec::new();
+    icon.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .expect("No se pudo codificar el icono");
     // Windows encodes a 256-pixel dimension as zero in a group icon entry.
-    let dimension = |offset| {
-        let size = u32::from_be_bytes(png[offset..offset + 4].try_into().unwrap());
-        assert!((1..=256).contains(&size), "Icon dimensions must be 1..=256");
-        size as u8
-    };
-    let mut group = vec![0, 0, 1, 0, 1, 0, dimension(16), dimension(20), 0, 0];
+    let mut group = vec![
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        icon.width() as u8,
+        icon.height() as u8,
+        0,
+        0,
+    ];
     group.extend_from_slice(&[1, 0, 32, 0]); // one plane, 32-bit RGBA
     group.extend_from_slice(&(png.len() as u32).to_le_bytes());
     group.extend_from_slice(&1u16.to_le_bytes()); // RT_ICON id
 
     let mut res = Vec::new();
     resource(&mut res, 0, 0, &[]); // Required empty header
-    resource(&mut res, 3, 1, png); // RT_ICON
+    resource(&mut res, 3, 1, &png); // RT_ICON
     resource(&mut res, 14, 1, &group); // RT_GROUP_ICON
     let path = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("icon.res");
     fs::write(&path, res).unwrap();
